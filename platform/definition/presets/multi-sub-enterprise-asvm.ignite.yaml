@@ -1,0 +1,136 @@
+# =============================================================================
+# Preset: Multi-Subscription Enterprise Platform + ASVM (OIDC)
+# Supports Level 0-2 platform foundations + Level 3/4 Subscription Vending Machine
+# for both Monorepo and Multirepo workload deployments.
+# Copy to platform/definition/ignite.yaml and replace all <placeholders>.
+# =============================================================================
+
+customer_name: <customer_name>
+caf_environment: prod
+default_email_address: <platform_owner_email>
+alz_mg_prefix: es
+alz_mg_name: <OrganizationName>
+azure_regions:
+  region1: westeurope
+prefix: caf
+
+bootstrap_file: "/tf/caf/platform/definition/ignite.yaml"
+landingzones_folder: "/tf/caf/landingzones"
+public_templates_folder: "/tf/caf/landingzones/templates"
+private_templates_folder: "/tf/caf/platform/templates"
+platform_configuration_folder: "/tf/caf/platform/configuration"
+platform_definition_folder: "/tf/caf/platform/definition"
+platform_template_folder: "/tf/caf/platform/template"
+firewall_rules_path: "/tf/caf/platform/firewall_rules"
+
+deployment_mode: platform
+terraform_code_repository: https://github.com/aztfmodnew/caf-terraform-landingzones.git
+caf_landingzone_branch: main
+default_rover_image: aztfmodnew/rover:1.14.6-2603.1222
+gitops_default_rover_image: aztfmodnew/rover-agent:1.14.6-2603.1222-github
+
+caf_regions:
+  region1: westeurope
+
+resources_allowed_regions:
+  - region1
+
+resource_groups_allowed_regions:
+  - region1
+
+default_region_key: region1
+
+private_endpoints: true
+keyvault_purge_protection_enabled: true
+keyvault_enable_rbac_authorization: true
+multiple_lines_list: true
+PUBLIC_IP_WHITE_LIST: []
+
+naming_convention:
+  passthrough: false
+  inherit_tags: false
+  prefix: caf
+  random_length: 3
+
+caf_launchpad:
+  subscription_id: "<launchpad_subscription_id>"
+  subscription_name: "<launchpad_subscription_name>"
+  tenant_id: "<tenant_id>"
+  global_tags_propagated: yes
+  tags:
+    caf_deployment_mode: enterprise
+
+azuread_user_ea_account_owner: <platform_owner_email>
+ea_owner_object_id: "<owner_object_id>"
+
+azuread_identity_mode: service_principal
+auth_mode: oidc
+
+bootstrap:
+  azuread_identity_mode: service_principal
+  auth_mode: oidc
+  enable_azuread_groups: True
+  enable_azuread_applications: True
+
+  # Enables Level 2 ASVM + Level 3 subscription vending & isolated tfstate containers
+  enable_azure_subscription_vending_machine: True
+
+  management_groups:
+    region1:
+      es:
+        management_group_prefix: "es"
+        management_group_name: "<OrganizationName>"
+        deploy_core_landing_zones: True
+        clean_up_destination_folder: True
+        update_lib_folder: True
+        version_to_deploy: "v2.1.0"
+        alz_library:
+          source: "embedded"
+          version: "v2.1.0"
+          enable_amba: False
+          enable_slz: False
+
+  deployments:
+    platform:
+      root:
+        region1:
+          launchpad: launchpad.yaml
+          launchpad_credentials: launchpad_credentials.yaml
+          platform_subscriptions: platform_subscriptions.yaml
+          level: level1
+          identity: identity.yaml
+          management: management.yaml
+          asvm: asvm.yaml
+          security: security.yaml
+          gitops_agents: gitops_agents_aci.yaml
+      alz:
+        region1:
+          es: alz.yaml
+      scale_out_domains:
+        region1:
+          identity_level2:
+            prod: identity_level2.yaml
+            non_prod: identity_level2.yaml
+          virtual_wans:
+            prod: connectivity_virtual_wans.yaml
+          virtual_hubs:
+            prod: connectivity_virtual_hubs.yaml
+            non_prod: connectivity_virtual_hubs.yaml
+          virtual_hubs_route_tables:
+            prod: connectivity_virtual_hubs_route_tables.yaml
+            non_prod: connectivity_virtual_hubs_route_tables.yaml
+          azurerm_firewall_policies:
+            prod: connectivity_firewall_policies.yaml
+            non_prod: connectivity_firewall_policies.yaml
+          secure_firewalls:
+            prod: connectivity_secure_firewalls.yaml
+            non_prod: connectivity_secure_firewalls.yaml
+          private_dns_firewalls:
+            prod: connectivity_private_dns_firewalls.yaml
+            non_prod: connectivity_private_dns_firewalls.yaml
+          private_dns:
+            prod: connectivity_private_dns.yaml
+            non_prod: connectivity_private_dns.yaml
+          security_level2:
+            prod: security_level2.yaml
+            non_prod: security_level2.yaml

@@ -1,0 +1,137 @@
+#
+# Copyright (c) Microsoft Corporation
+# Licensed under the MIT License.
+#
+# Reusable workflow: regenerate platform/configuration from ignite.yaml using Ansible inside rover.
+# Mirrors: caf-terraform-landingzones/templates/pipelines/.github/workflows/generate-configuration-files.yaml
+#
+
+name: "Generate configuration files"
+
+on:
+  workflow_call:
+    inputs:
+      terraform_code_repository:
+        required: true
+        type: string
+      terraform_code_ref:
+        required: true
+        type: string
+      environment:
+        required: true
+        type: string
+      rover_image:
+        required: false
+        default: "aztfmodnew/rover:1.14.6-2603.1222"
+        type: string
+    secrets:
+      AZURE_CLIENT_ID:
+        required: true
+      AZURE_TENANT_ID:
+        required: true
+      AZURE_MANAGEMENT_SUBSCRIPTION_ID:
+        required: false
+      AZURE_LAUNCHPAD_SUBSCRIPTION_ID:
+        required: false
+      AZURE_TARGET_SUBSCRIPTION_ID:
+        required: true
+      AZURE_OBJECT_ID:
+        required: true
+
+env:
+  TF_CLI_ARGS: '-no-color'
+  ROVER_RUNNER: true
+
+jobs:
+  generate:
+    name: Generate configuration files
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout configuration repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve subscription
+        id: subscription
+        shell: bash
+        run: |
+          sub="${{ secrets.AZURE_MANAGEMENT_SUBSCRIPTION_ID }}"
+          [ -z "$sub" ] && sub="${{ secrets.AZURE_LAUNCHPAD_SUBSCRIPTION_ID }}"
+          echo "subscription_id=${sub}" >> "${GITHUB_OUTPUT}"
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ steps.subscription.outputs.subscription_id }}
+
+      - name: Checkout landingzones code
+        shell: bash
+        run: |
+          rm -rf ./landingzones
+          git clone --branch "${{ inputs.terraform_code_ref }}" \
+            --single-branch \
+            "${{ inputs.terraform_code_repository }}" \
+            ./landingzones
+
+      - name: Prepare Azure config for container
+        shell: bash
+        run: |
+          mkdir -p /tmp/azure-config
+          cp -R "${HOME}/.azure/." /tmp/azure-config/
+          chmod -R a+rwX /tmp/azure-config
+          mkdir -p logs
+
+      - name: Generate configuration files (Ansible inside rover)
+        shell: bash
+        env:
+          ARM_USE_OIDC: "true"
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ steps.subscription.outputs.subscription_id }}
+        run: |
+          set -euo pipefail
+          docker pull "${{ inputs.rover_image }}"
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -v "/tmp/azure-config:/home/vscode/.azure" \
+            -e AZURE_CONFIG_DIR=/home/vscode/.azure \
+            -e ARM_USE_OIDC=true \
+            -e ARM_CLIENT_ID="${ARM_CLIENT_ID}" \
+            -e ARM_TENANT_ID="${ARM_TENANT_ID}" \
+            -e ARM_SUBSCRIPTION_ID="${ARM_SUBSCRIPTION_ID}" \
+            -e ROVER_RUNNER=true \
+            -w /work \
+            "${{ inputs.rover_image }}" \
+            bash -lc "
+              set -euo pipefail
+              git config --global --add safe.directory /work/landingzones 2>/dev/null || true
+              ansible-playbook /work/landingzones/templates/ansible/ansible.yaml \
+                --extra-vars '@/work/platform/definition/ignite.yaml' \
+                -e base_folder=/work \
+                -e AZURE_OBJECT_ID=${{ secrets.AZURE_OBJECT_ID }} \
+                -e TF_VAR_environment=${{ inputs.environment }} \
+                2>&1 | tee /work/logs/generate-configuration.log
+            "
+
+      - name: Upload generated configuration
+        uses: actions/upload-artifact@v4
+        with:
+          name: platform-configuration
+          path: platform/configuration/
+          retention-days: 7
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generate-configuration-logs
+          path: logs/
+          retention-days: 7
+          if-no-files-found: ignore
