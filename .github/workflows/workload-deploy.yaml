@@ -1,0 +1,79 @@
+#
+# Copyright (c) Microsoft Corporation
+# Licensed under the MIT License.
+#
+# Deploy a Level 3 Application Landing Zone or Level 4 Workload using CAF Rover + OIDC.
+# Works identically in:
+#   - Monorepo mode (workloads/level3/<lz> or workloads/level4/<app> inside platform repo)
+#   - Multirepo mode (dedicated workload repository calling ./rover.yaml or remote workflow)
+#
+
+name: "Deploy Landing Zone / Workload (Level 3 / Level 4)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      level:
+        description: "CAF level to deploy"
+        required: true
+        type: choice
+        options:
+          - level3
+          - level4
+      configuration_path:
+        description: "Path to tfvars folder (e.g. workloads/level3/example-app-lz)"
+        required: true
+        type: string
+      tfstate:
+        description: "Terraform state filename (e.g. example_app_lz_level3.tfstate)"
+        required: true
+        type: string
+      environment:
+        description: "CAF environment name (must match launchpad caf_environment)"
+        required: true
+        type: string
+      github_environment:
+        description: "Optional GitHub Environment for scoped OIDC credentials"
+        required: false
+        default: ""
+        type: string
+      terraform_action:
+        description: "Terraform action"
+        required: true
+        default: "plan"
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
+      runner:
+        description: "Runner label (ubuntu-latest or self-hosted)"
+        required: false
+        default: "ubuntu-latest"
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/rover.yaml
+    with:
+      terraform_code_repository: ${{ vars.CAF_LANDINGZONES_REPO || 'https://github.com/aztfmodnew/caf-terraform-landingzones.git' }}
+      terraform_code_ref: ${{ vars.CAF_LANDINGZONES_REF || 'main' }}
+      landingzone_code_path: "landingzones/caf_solution"
+      landingzone_configuration_path: ${{ inputs.configuration_path }}
+      tfstate: ${{ inputs.tfstate }}
+      environment: ${{ inputs.environment }}
+      level: ${{ inputs.level }}
+      terraform_action: ${{ inputs.terraform_action }}
+      rover_image: ${{ vars.CAF_ROVER_IMAGE || 'aztfmodnew/rover:1.14.6-2603.1222' }}
+      runner: ${{ inputs.runner }}
+      github_environment: ${{ inputs.github_environment }}
+    secrets:
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_MANAGEMENT_SUBSCRIPTION_ID: ${{ secrets.AZURE_MANAGEMENT_SUBSCRIPTION_ID }}
+      AZURE_LAUNCHPAD_SUBSCRIPTION_ID: ${{ secrets.AZURE_LAUNCHPAD_SUBSCRIPTION_ID }}
+      AZURE_TARGET_SUBSCRIPTION_ID: ${{ secrets.AZURE_TARGET_SUBSCRIPTION_ID }}

@@ -1,0 +1,73 @@
+# =============================================================================
+# Preset: Single-Subscription Sandbox / PoC (OIDC)
+# Copy to platform/definition/ignite.yaml and replace all <placeholders>.
+# =============================================================================
+
+customer_name: <customer_name>
+caf_environment: sandpit
+default_email_address: <owner_email>
+alz_mg_prefix: es
+alz_mg_name: <OrganizationName>
+azure_regions:
+  region1: westeurope
+prefix: caf
+
+bootstrap_file: "/tf/caf/platform/definition/ignite.yaml"
+landingzones_folder: "/tf/caf/landingzones"
+public_templates_folder: "/tf/caf/landingzones/templates"
+private_templates_folder: "/tf/caf/platform/templates"
+platform_configuration_folder: "/tf/caf/platform/configuration"
+platform_definition_folder: "/tf/caf/platform/definition"
+platform_template_folder: "/tf/caf/platform/template"
+firewall_rules_path: "/tf/caf/platform/firewall_rules"
+
+deployment_mode: platform
+terraform_code_repository: https://github.com/aztfmodnew/caf-terraform-landingzones.git
+caf_landingzone_branch: main
+default_rover_image: aztfmodnew/rover:1.14.6-2603.1222
+gitops_default_rover_image: aztfmodnew/rover-agent:1.14.6-2603.1222-github
+
+caf_regions:
+  region1: westeurope
+
+resources_allowed_regions:
+  - region1
+
+resource_groups_allowed_regions:
+  - region1
+
+default_region_key: region1
+
+private_endpoints: false
+keyvault_purge_protection_enabled: false
+keyvault_enable_rbac_authorization: true
+multiple_lines_list: true
+PUBLIC_IP_WHITE_LIST: []
+
+naming_convention:
+  passthrough: false
+  inherit_tags: false
+  prefix: caf
+  random_length: 3
+
+caf_launchpad:
+  subscription_id: "<launchpad_subscription_id>"
+  subscription_name: "<launchpad_subscription_name>"
+  tenant_id: "<tenant_id>"
+  global_tags_propagated: yes
+  tags:
+    caf_deployment_mode: sandbox
+
+azuread_user_ea_account_owner: <owner_email>
+ea_owner_object_id: "<owner_object_id>"
+
+azuread_identity_mode: service_principal
+auth_mode: oidc
+
+bootstrap:
+  azuread_identity_mode: service_principal
+  auth_mode: oidc
+  enable_azuread_groups: True
+  enable_azuread_applications: True
+  enable_azure_subscription_vending_machine: False
+  subscription_deployment_mode: single_reuse

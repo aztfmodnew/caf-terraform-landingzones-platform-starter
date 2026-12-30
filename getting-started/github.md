@@ -48,6 +48,15 @@ And set `auth_mode: oidc` in your `ignite.yaml` (this is the default in this for
 
 > **Note:** With OIDC, `ARM_CLIENT_SECRET` is never stored anywhere. The GitHub Actions runner exchanges its OIDC token for an Azure access token automatically via `azure/login@v2`. The reusable workflows also accept `AZURE_LAUNCHPAD_SUBSCRIPTION_ID` as a compatibility alias for the launchpad subscription.
 
+### OIDC for Level 3 / Level 4 Workloads (Monorepo & Multirepo with ASVM)
+
+When using **Azure Subscription Vending Machine (ASVM)** to vend application subscriptions (`level3`) and deploy workloads (`level4`), keep workload identities isolated from platform identities:
+
+- **Monorepo**: create a GitHub Environment per landing zone (e.g. `lz-app-a`) with its own `AZURE_CLIENT_ID` and `AZURE_TARGET_SUBSCRIPTION_ID`, and add a federated credential with subject `repo:<org>/<platform-repo>:environment:<lz-name>`.
+- **Multirepo**: add a federated credential on the vended identity with subject `repo:<org>/<workload-repo>:environment:<env>` and pass `github_environment` to `.github/workflows/workload-deploy.yaml`.
+
+See [`workloads/README.md`](../workloads/README.md) and [`.github/workflows/readme.md`](../.github/workflows/readme.md) for details.
+
 ---
 
 ## Create a bootstrap token
