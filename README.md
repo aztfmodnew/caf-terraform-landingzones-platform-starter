@@ -19,12 +19,14 @@ This starter template lets you bootstrap **any variation of Azure CAF platform a
 getting-started/                # GitHub OIDC & Codespaces bootstrap guide
 platform/
   definition/
-    presets/                    # ignite.yaml presets (single-sub sandbox & multi-sub enterprise + ASVM)
+    presets/                    # 3 ignite.yaml presets (single-sub, classic Hub-and-Spoke + ASVM, Virtual WAN + ASVM)
   templates/                    # Optional private Jinja2 templates (private_templates_folder)
   configuration/                # Generated level0-level2 .tfvars (rendered by CAF Ansible)
 workloads/
-  level3/example-app-lz/        # Application Landing Zone starter (vended spoke + remote state)
-  level4/example-workload/      # Workload starter consuming level3 remote state
+  level3/example-app-lz/        # Minimal Application Landing Zone starter
+  level3/lz-webapp/             # End-to-end Reference Blueprint: Spoke VNet + peering + UAMI
+  level4/example-workload/      # Minimal Workload starter
+  level4/webapp-demo/           # End-to-end Reference Blueprint: Private Linux Web App + Key Vault + Storage
 ```
 
 ---

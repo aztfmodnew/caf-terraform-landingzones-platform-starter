@@ -24,6 +24,7 @@ platform_template_folder: "/tf/caf/platform/template"
 firewall_rules_path: "/tf/caf/platform/firewall_rules"
 
 deployment_mode: platform
+connectivity_topology: virtual_wan
 terraform_code_repository: https://github.com/aztfmodnew/caf-terraform-landingzones.git
 caf_landingzone_branch: main
 default_rover_image: aztfmodnew/rover:1.14.6-2603.1222
@@ -39,6 +40,16 @@ resource_groups_allowed_regions:
   - region1
 
 default_region_key: region1
+
+# Composable optional platform capabilities (toggle as needed)
+platform_features:
+  enable_azure_firewall: true          # Set false if using 3rd-party NVA in vHub
+  enable_private_dns_resolver: false   # Set true if using Azure DNS Private Resolver instead of Firewall DNS Proxy
+  enable_express_route: false          # Set true to deploy ExpressRoute Circuit + vHub ER Gateway
+  enable_vpn_gateway: false            # Set true to deploy S2S/P2S VPN Gateway in vHub
+  enable_bastion: false                # Set true to deploy Azure Bastion in management/hub spoke
+  enable_ddos_protection: false        # Set true to attach Standard DDoS Protection Plan
+  enable_gitops_agents: true           # Set false to use GitHub-hosted runners only
 
 private_endpoints: true
 keyvault_purge_protection_enabled: true
