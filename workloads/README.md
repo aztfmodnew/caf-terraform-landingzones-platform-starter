@@ -27,3 +27,7 @@ Keep `platform/` and ASVM subscription vending in this repository, and give each
 3. Copy `workloads/level3/example-app-lz/` or `workloads/level4/example-workload/` plus `.github/workflows/rover.yaml` & `workload-deploy.yaml` into `<workload-repo>`.
 
 > Because both modes share the **exact same `landingzone.tfvars` contract**, you can start in Monorepo mode and graduate individual workloads to Multirepo with zero Terraform refactoring.
+
+## Standard path vs. custom HCL in Level 4
+
+Always prefer **`caf_solution` + `.tfvars`** so every workload inherits CAF naming (`azurecaf`), diagnostics, and governance. For exceptional cases (e.g. preview Azure resources via `azapi` or pre-existing AVM modules), Rover also supports running custom Terraform in `level4` while still reading `level3` outputs — see the [Escape Hatch section in the CAF Architecture Guide](https://github.com/aztfmodnew/caf-terraform-landingzones/blob/main/documentation/architecture/multi_subscription_asvm_workloads.md#6-escape-hatch-custom-terraform-or-avm-in-level-4-not-recommended-by-default).
