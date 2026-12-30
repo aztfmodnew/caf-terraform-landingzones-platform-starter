@@ -8,8 +8,12 @@ This directory provides ready-to-use scaffolding and a complete end-to-end refer
 | :--- | :--- | :--- |
 | [`level3/example-app-lz/`](./level3/example-app-lz/) | `level3` | Minimal Application Landing Zone skeleton (`landingzone.tfvars`) |
 | [`level4/example-workload/`](./level4/example-workload/) | `level4` | Minimal Workload skeleton (`landingzone.tfvars` + Resource Group) |
-| [`level3/lz-webapp/`](./level3/lz-webapp/) | `level3` | **Reference Blueprint**: Spoke VNet (`snet-app` + `snet-pe`), Hub peering, and User Assigned Managed Identity |
-| [`level4/webapp-demo/`](./level4/webapp-demo/) | `level4` | **Reference Blueprint**: Private Linux Web App (VNet Integration + Private Endpoint) + RBAC Key Vault + Storage Account |
+| [`level3/lz-webapp/`](./level3/lz-webapp/) | `level3` | **Reference Blueprint (Web App)**: Spoke VNet (`snet-app` + `snet-pe`), Hub peering, and User Assigned Managed Identity |
+| [`level4/webapp-demo/`](./level4/webapp-demo/) | `level4` | **Reference Blueprint (Web App)**: Private Linux Web App (VNet Integration + Private Endpoint) + RBAC Key Vault + Storage Account |
+| [`level3/lz-ai/`](./level3/lz-ai/) | `level3` | **Reference Blueprint (AI Landing Zone)**: Spoke VNet (`snet-ai-apps` + `snet-pe`), Hub peering, and AI User Assigned Managed Identity |
+| [`level4/ai-demo/`](./level4/ai-demo/) | `level4` | **Reference Blueprint (AI Landing Zone)**: Azure OpenAI / AI Services (`cognitive_services_account`) + RBAC Key Vault + Storage + Private Endpoints |
+| [`level3/lz-sap/`](./level3/lz-sap/) | `level3` | **Reference Blueprint (SAP on Azure)**: Multi-tier SAP Spoke VNet (`snet-sap-app`, `snet-sap-db`, `snet-sap-netapp` with ANF delegation) + Hub peering |
+| [`level4/sap-demo/`](./level4/sap-demo/) | `level4` | **Reference Blueprint (SAP on Azure)**: Azure NetApp Files (`netapp_accounts`) + Recovery Services Vault (`recovery_vaults`) |
 
 ## Monorepo vs. Multirepo
 
@@ -20,8 +24,12 @@ platform/
   definition/ignite.yaml
   configuration/level0..level2/
 workloads/
-  level3/lz-webapp/          # Spoke VNet, peering, Private DNS, Managed Identity
-  level4/webapp-demo/        # Private Linux Web App + Key Vault + Storage consuming level3 state
+  level3/lz-webapp/          # Web App Spoke VNet, peering, Managed Identity
+  level4/webapp-demo/        # Private Linux Web App + Key Vault + Storage
+  level3/lz-ai/              # AI Spoke VNet, peering, Managed Identity
+  level4/ai-demo/            # Azure OpenAI / AI Services + Key Vault + Storage
+  level3/lz-sap/             # Multi-tier SAP Spoke VNet + ANF delegated subnet
+  level4/sap-demo/           # Azure NetApp Files + Recovery Services Vault
 ```
 - Create one **GitHub Environment** per landing zone (e.g. `lz-webapp`) with its own `AZURE_CLIENT_ID` and `AZURE_TARGET_SUBSCRIPTION_ID`.
 - Configure the Entra ID OIDC federated credential subject as:

@@ -71,7 +71,7 @@ on:
       rover_image:
         description: "Rover Docker image to use"
         required: false
-        default: "aztfmodnew/rover:1.14.6-2603.1222"
+        default: "aztfmodnew/rover:1.17.3-2612.3017"
         type: string
       runner:
         description: "GitHub Actions runner label (e.g. ubuntu-latest or self-hosted)"

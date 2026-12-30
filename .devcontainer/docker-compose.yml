@@ -6,7 +6,7 @@
   version: '3.7'
   services:
     rover:
-      image: aztfmodnew/rover:1.14.6-2603.1222
+      image: aztfmodnew/rover:1.17.3-2612.3017
       user: vscode
 
       # Uncomment to access Azure VPN and rebuild container

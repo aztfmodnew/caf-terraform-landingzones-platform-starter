@@ -22,7 +22,7 @@ on:
         type: string
       rover_image:
         required: false
-        default: "aztfmodnew/rover:1.14.6-2603.1222"
+        default: "aztfmodnew/rover:1.17.3-2612.3017"
         type: string
     secrets:
       AZURE_CLIENT_ID:
