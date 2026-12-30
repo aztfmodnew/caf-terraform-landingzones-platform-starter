@@ -32,3 +32,15 @@ jobs:
 
       - name: Run pre-commit
         run: pre-commit run --all-files
+
+      - name: Validate .tfvars against CAF variable schemas (offline)
+        shell: bash
+        run: |
+          git clone --depth=1 --branch "${{ vars.CAF_LANDINGZONES_REF || 'main' }}" \
+            "${{ vars.CAF_LANDINGZONES_REPO || 'https://github.com/aztfmodnew/caf-terraform-landingzones.git' }}" \
+            /tmp/caf-landingzones
+          if [ -f /tmp/caf-landingzones/scripts/validate_tfvars.py ]; then
+            python3 /tmp/caf-landingzones/scripts/validate_tfvars.py \
+              --landingzones-root /tmp/caf-landingzones \
+              workloads platform/configuration
+          fi

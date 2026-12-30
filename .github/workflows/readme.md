@@ -6,7 +6,7 @@ This repository ships with OIDC-first reusable workflows aligned with [`aztfmodn
 
 | Workflow | Trigger | Purpose |
 | :--- | :--- | :--- |
-| [`validate.yml`](./validate.yml) | Push / PR | Runs `pre-commit` formatting and static validation checks |
+| [`validate.yml`](./validate.yml) | Push / PR | Runs `pre-commit` (`terraform_fmt`, YAML/EOF checks) and offline CAF `.tfvars` schema validation against `caf_solution`/`caf_launchpad` variables |
 | [`rover.yaml`](./rover.yaml) | `workflow_call` | Reusable OIDC Docker Rover executor supporting `level0`–`level4`, GitHub Environments, and hosted or `self-hosted` runners |
 | [`generate-configuration-files.yaml`](./generate-configuration-files.yaml) | `workflow_call` | Runs CAF Ansible inside Rover to render `platform/configuration/` from `platform/definition/ignite.yaml` |
 | [`workload-deploy.yaml`](./workload-deploy.yaml) | `workflow_dispatch` | Deploys a `level3` Application Landing Zone or `level4` Workload in **Monorepo** or **Multirepo** mode |
