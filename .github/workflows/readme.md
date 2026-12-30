@@ -24,7 +24,7 @@ Configure these in **Settings → Secrets and variables → Actions** (at reposi
 
 ### Optional Variables
 - `CAF_AUTH_MODE` — `oidc` *(recommended default)*
-- `CAF_ROVER_IMAGE` — Rover image tag (default: `aztfmodnew/rover:1.14.6-2603.1222`)
+- `CAF_ROVER_IMAGE` — Rover image tag (default: `aztfmodnew/rover:1.17.3-2612.3017`)
 - `CAF_LANDINGZONES_REPO` — Landing zones code repository (default: `https://github.com/aztfmodnew/caf-terraform-landingzones.git`)
 - `CAF_LANDINGZONES_REF` — Branch or tag of `caf-terraform-landingzones` (default: `main`)
 

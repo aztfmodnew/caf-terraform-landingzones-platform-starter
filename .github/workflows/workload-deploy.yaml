@@ -68,7 +68,7 @@ jobs:
       environment: ${{ inputs.environment }}
       level: ${{ inputs.level }}
       terraform_action: ${{ inputs.terraform_action }}
-      rover_image: ${{ vars.CAF_ROVER_IMAGE || 'aztfmodnew/rover:1.14.6-2603.1222' }}
+      rover_image: ${{ vars.CAF_ROVER_IMAGE || 'aztfmodnew/rover:1.17.3-2612.3017' }}
       runner: ${{ inputs.runner }}
       github_environment: ${{ inputs.github_environment }}
     secrets:

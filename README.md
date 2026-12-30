@@ -3,7 +3,7 @@
 
 # Azure CAF Terraform — Universal Platform & Workload Starter
 
-> :information_source: Community-maintained under the `aztfmodnew` namespace, aligned with `aztfmodnew/caf-terraform-landingzones`, `aztfmodnew/terraform-azurerm-caf` (`~> 5.0.1`), `aztfmodnew/terraform-provider-azurecaf` (`>= 3.1.0`), and `aztfmodnew/rover`.
+> :information_source: Community-maintained under the `aztfmodnew` namespace, aligned with `aztfmodnew/caf-terraform-landingzones`, `aztfmodnew/terraform-azurerm-caf` (`~> 5.1.0`), `aztfmodnew/terraform-provider-azurecaf` (`>= 3.1.0`), and `aztfmodnew/rover` (`1.17.3-2612.3017`+).
 
 > :warning: This solution is community-maintained and not an official Microsoft-supported product. For Microsoft-supported building blocks, review [Microsoft Azure Verified Modules](https://aka.ms/avm).
 
@@ -24,9 +24,13 @@ platform/
   configuration/                # Generated level0-level2 .tfvars (rendered by CAF Ansible)
 workloads/
   level3/example-app-lz/        # Minimal Application Landing Zone starter
-  level3/lz-webapp/             # End-to-end Reference Blueprint: Spoke VNet + peering + UAMI
+  level3/lz-webapp/             # Reference Blueprint: Web App Spoke VNet + peering + UAMI
+  level3/lz-ai/                 # Reference Blueprint: AI Landing Zone Spoke VNet + peering + UAMI
+  level3/lz-sap/                # Reference Blueprint: Multi-tier SAP Spoke VNet + ANF delegation
   level4/example-workload/      # Minimal Workload starter
-  level4/webapp-demo/           # End-to-end Reference Blueprint: Private Linux Web App + Key Vault + Storage
+  level4/webapp-demo/           # Reference Blueprint: Private Linux Web App + Key Vault + Storage
+  level4/ai-demo/               # Reference Blueprint: Azure OpenAI / AI Services + Key Vault + Storage
+  level4/sap-demo/              # Reference Blueprint: Azure NetApp Files + Recovery Services Vault
 ```
 
 ---
