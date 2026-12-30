@@ -1,0 +1,132 @@
+# =============================================================================
+# Preset: Multi-Subscription Enterprise Platform — Classic Hub-and-Spoke + ASVM
+# Supports Level 0-2 platform foundations (Hub VNet, optional Firewall/DNS/ER/VPN)
+# + Level 3/4 Subscription Vending Machine for Monorepo & Multirepo workloads.
+# Copy to platform/definition/ignite.yaml and replace all <placeholders>.
+# =============================================================================
+
+customer_name: <customer_name>
+caf_environment: prod
+default_email_address: <platform_owner_email>
+alz_mg_prefix: es
+alz_mg_name: <OrganizationName>
+azure_regions:
+  region1: westeurope
+prefix: caf
+
+bootstrap_file: "/tf/caf/platform/definition/ignite.yaml"
+landingzones_folder: "/tf/caf/landingzones"
+public_templates_folder: "/tf/caf/landingzones/templates"
+private_templates_folder: "/tf/caf/platform/templates"
+platform_configuration_folder: "/tf/caf/platform/configuration"
+platform_definition_folder: "/tf/caf/platform/definition"
+platform_template_folder: "/tf/caf/platform/template"
+firewall_rules_path: "/tf/caf/platform/firewall_rules"
+
+deployment_mode: platform
+connectivity_topology: hub_and_spoke
+terraform_code_repository: https://github.com/aztfmodnew/caf-terraform-landingzones.git
+caf_landingzone_branch: main
+default_rover_image: aztfmodnew/rover:1.14.6-2603.1222
+gitops_default_rover_image: aztfmodnew/rover-agent:1.14.6-2603.1222-github
+
+caf_regions:
+  region1: westeurope
+
+resources_allowed_regions:
+  - region1
+
+resource_groups_allowed_regions:
+  - region1
+
+default_region_key: region1
+
+# Composable optional platform capabilities (toggle as needed)
+platform_features:
+  enable_azure_firewall: true          # Set false if using 3rd-party NVA or NSG/UDR-only
+  enable_private_dns_resolver: true    # Set false if using Firewall DNS Proxy or custom DNS
+  enable_express_route: false          # Set true to deploy ExpressRoute Circuit + Gateway
+  enable_vpn_gateway: false            # Set true to deploy S2S/P2S VPN Gateway
+  enable_bastion: false                # Set true to deploy Azure Bastion in Hub VNet
+  enable_ddos_protection: false        # Set true to attach Standard DDoS Protection Plan
+  enable_gitops_agents: true           # Set false to use GitHub-hosted runners only
+
+private_endpoints: true
+keyvault_purge_protection_enabled: true
+keyvault_enable_rbac_authorization: true
+multiple_lines_list: true
+PUBLIC_IP_WHITE_LIST: []
+
+naming_convention:
+  passthrough: false
+  inherit_tags: false
+  prefix: caf
+  random_length: 3
+
+caf_launchpad:
+  subscription_id: "<launchpad_subscription_id>"
+  subscription_name: "<launchpad_subscription_name>"
+  tenant_id: "<tenant_id>"
+  global_tags_propagated: yes
+  tags:
+    caf_deployment_mode: enterprise_hub_spoke
+
+azuread_user_ea_account_owner: <platform_owner_email>
+ea_owner_object_id: "<owner_object_id>"
+
+azuread_identity_mode: service_principal
+auth_mode: oidc
+
+bootstrap:
+  azuread_identity_mode: service_principal
+  auth_mode: oidc
+  enable_azuread_groups: True
+  enable_azuread_applications: True
+
+  # Enables Level 2 ASVM + Level 3 subscription vending & isolated tfstate containers
+  enable_azure_subscription_vending_machine: True
+
+  management_groups:
+    region1:
+      es:
+        management_group_prefix: "es"
+        management_group_name: "<OrganizationName>"
+        deploy_core_landing_zones: True
+        clean_up_destination_folder: True
+        update_lib_folder: True
+        version_to_deploy: "v2.1.0"
+        alz_library:
+          source: "embedded"
+          version: "v2.1.0"
+          enable_amba: False
+          enable_slz: False
+
+  deployments:
+    platform:
+      root:
+        region1:
+          launchpad: launchpad.yaml
+          launchpad_credentials: launchpad_credentials.yaml
+          platform_subscriptions: platform_subscriptions.yaml
+          level: level1
+          identity: identity.yaml
+          management: management.yaml
+          asvm: asvm.yaml
+          security: security.yaml
+          gitops_agents: gitops_agents_aci.yaml
+      alz:
+        region1:
+          es: alz.yaml
+      scale_out_domains:
+        region1:
+          identity_level2:
+            prod: identity_level2.yaml
+            non_prod: identity_level2.yaml
+          hub_vnet:
+            prod: connectivity_hub_vnet.yaml
+          private_dns:
+            prod: connectivity_private_dns.yaml
+            non_prod: connectivity_private_dns.yaml
+          security_level2:
+            prod: security_level2.yaml
+            non_prod: security_level2.yaml

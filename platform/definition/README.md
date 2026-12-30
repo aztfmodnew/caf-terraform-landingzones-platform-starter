@@ -1,13 +1,26 @@
 # Platform Definition Presets (`ignite.yaml`)
 
-Choose a starting preset from [`presets/`](./presets/), copy it to `platform/definition/ignite.yaml`, and replace all `<placeholder>` values with your tenant, subscription, and naming settings.
+Choose one of the **3 platform presets** from [`presets/`](./presets/), copy it to `platform/definition/ignite.yaml`, toggle any optional `platform_features`, and replace all `<placeholder>` values with your tenant, subscription, and naming settings.
 
-## Available presets
+## Available platform presets
 
-| Preset | Subscriptions | ASVM (`level3`/`level4` vending) | Best for |
-| :--- | :--- | :--- | :--- |
-| [`presets/single-sub-sandbox.ignite.yaml`](./presets/single-sub-sandbox.ignite.yaml) | Single subscription (`single_reuse`) | Optional (disabled by default) | Labs, sandboxes, PoCs, fast validation |
-| [`presets/multi-sub-enterprise-asvm.ignite.yaml`](./presets/multi-sub-enterprise-asvm.ignite.yaml) | Multi-subscription (management, identity, connectivity, security + vended workload subs) | **Enabled** (`enable_azure_subscription_vending_machine: True`) | Production enterprise landing zones, Monorepo & Multirepo workloads |
+| Preset | Subscriptions | Connectivity (`level2`) | ASVM (`level3`/`level4`) | Best for |
+| :--- | :--- | :--- | :--- | :--- |
+| [`presets/single-sub-sandbox.ignite.yaml`](./presets/single-sub-sandbox.ignite.yaml) | Single (`single_reuse`) | Minimal | Optional (off by default) | Labs, sandboxes, PoCs, fast validation |
+| [`presets/multi-sub-hub-spoke-asvm.ignite.yaml`](./presets/multi-sub-hub-spoke-asvm.ignite.yaml) | Multi-subscription | **Classic Hub-and-Spoke** (Hub VNet + peering) | **Enabled** | Mid-to-large enterprises without Virtual WAN |
+| [`presets/multi-sub-enterprise-asvm.ignite.yaml`](./presets/multi-sub-enterprise-asvm.ignite.yaml) | Multi-subscription | **Virtual WAN** (vWAN + Virtual Hubs) | **Enabled** | Global multi-region enterprise & SD-WAN transit |
+
+## Composable optional capabilities (`platform_features`)
+
+Inside any preset, you can independently enable or disable optional platform components without changing the `level3`/`level4` workload contract:
+
+- `enable_azure_firewall` — Central Azure Firewall (set `false` for NVA or NSG/UDR-only)
+- `enable_private_dns_resolver` — Azure DNS Private Resolver (set `false` to use Firewall DNS Proxy or custom DNS)
+- `enable_express_route` — ExpressRoute Circuit + Gateway
+- `enable_vpn_gateway` — Site-to-Site / Point-to-Site VPN Gateway
+- `enable_bastion` — Azure Bastion in Hub VNet
+- `enable_ddos_protection` — Standard DDoS Protection Plan
+- `enable_gitops_agents` — Self-hosted Rover runners (`level0/gitops_agents`)
 
 ## Generating configuration files
 

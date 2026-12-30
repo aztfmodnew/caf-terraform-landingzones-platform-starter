@@ -22,6 +22,7 @@ platform_template_folder: "/tf/caf/platform/template"
 firewall_rules_path: "/tf/caf/platform/firewall_rules"
 
 deployment_mode: platform
+connectivity_topology: minimal
 terraform_code_repository: https://github.com/aztfmodnew/caf-terraform-landingzones.git
 caf_landingzone_branch: main
 default_rover_image: aztfmodnew/rover:1.14.6-2603.1222
@@ -37,6 +38,16 @@ resource_groups_allowed_regions:
   - region1
 
 default_region_key: region1
+
+# Composable optional platform capabilities (all disabled in minimal sandbox)
+platform_features:
+  enable_azure_firewall: false
+  enable_private_dns_resolver: false
+  enable_express_route: false
+  enable_vpn_gateway: false
+  enable_bastion: false
+  enable_ddos_protection: false
+  enable_gitops_agents: false
 
 private_endpoints: false
 keyvault_purge_protection_enabled: false
