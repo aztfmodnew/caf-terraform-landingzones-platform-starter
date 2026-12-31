@@ -11,6 +11,16 @@ role_mapping = {
         }
       }
     }
+    search_services = {
+      ai_search = {
+        "Search Index Data Reader" = {
+          managed_identities = {
+            lz_key = "lz_ai_level3"
+            keys   = ["ai_operator_uami"]
+          }
+        }
+      }
+    }
     keyvaults = {
       ai_kv = {
         "Key Vault Secrets User" = {
