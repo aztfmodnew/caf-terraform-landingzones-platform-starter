@@ -1,4 +1,4 @@
-# Azure AI Search for RAG grounding (Entra ID auth only, private endpoint)
+# Azure AI Search for RAG grounding (Entra ID auth only, Semantic Search, Private Endpoint)
 search_services = {
   ai_search = {
     name                          = "ai-demo-search"
@@ -7,6 +7,8 @@ search_services = {
     sku                           = "standard"
     local_authentication_enabled  = false
     public_network_access_enabled = false
+    network_rule_bypass_option    = "AzureServices"
+    semantic_search_sku           = "standard"
 
     identity = {
       type = "SystemAssigned"
@@ -25,6 +27,14 @@ search_services = {
           is_manual_connection = false
           subresource_names    = ["searchService"]
         }
+      }
+    }
+
+    diagnostic_profiles = {
+      central_logs_region1 = {
+        definition_key   = "search_service"
+        destination_type = "log_analytics"
+        destination_key  = "central_logs"
       }
     }
   }

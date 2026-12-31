@@ -3,7 +3,7 @@
 
 # Azure CAF Terraform — Universal Platform & Workload Starter
 
-> :information_source: Community-maintained under the `aztfmodnew` namespace, aligned with `aztfmodnew/caf-terraform-landingzones`, `aztfmodnew/terraform-azurerm-caf` (`~> 5.1.0`), `aztfmodnew/terraform-provider-azurecaf` (`>= 3.1.0`), and `aztfmodnew/rover` (`1.17.3-2612.3017`+).
+> :information_source: Community-maintained under the `aztfmodnew` namespace, aligned with `aztfmodnew/caf-terraform-landingzones`, `aztfmodnew/terraform-azurerm-caf` (`~> 5.2.0`), `aztfmodnew/terraform-provider-azurecaf` (`>= 3.1.0`), and `aztfmodnew/rover` (`1.17.3-2612.3017`+).
 
 > :warning: This solution is community-maintained and not an official Microsoft-supported product. For Microsoft-supported building blocks, review [Microsoft Azure Verified Modules](https://aka.ms/avm).
 
@@ -40,7 +40,7 @@ workloads/
 | Level | Scope | Deployed with |
 | :--- | :--- | :--- |
 | **`level0`** | Launchpad (`tfstate` storage accounts, Key Vaults, OIDC identities, `gitops_agents`) | `caf_launchpad` |
-| **`level1`** | Platform foundations (ALZ / Management Groups, subscriptions, identity, logging, security) | `caf_solution` |
+| **`level1`** | Platform foundations (ALZ + AMBA via `caf_alz` / Management Groups, subscriptions, identity, logging, security) | `caf_solution` |
 | **`level2`** | Shared services, connectivity (Hub / vWAN, Firewall, Private DNS) & **ASVM** | `caf_solution` |
 | **`level3`** | Application Landing Zones (vended subscriptions, spoke VNets, isolated `tfstate`) | `caf_solution` |
 | **`level4`** | Application Workloads (AKS, Web Apps, Data/AI, SQL) | `caf_solution` |
