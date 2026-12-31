@@ -9,12 +9,14 @@ vnets = {
     specialsubnets = {}
     subnets = {
       sap_app = {
-        name = "snet-sap-app"
-        cidr = ["10.30.0.0/24"]
+        name    = "snet-sap-app"
+        cidr    = ["10.30.0.0/24"]
+        nsg_key = "sap_app_nsg"
       }
       sap_db = {
-        name = "snet-sap-db"
-        cidr = ["10.30.1.0/24"]
+        name    = "snet-sap-db"
+        cidr    = ["10.30.1.0/24"]
+        nsg_key = "sap_db_nsg"
       }
       sap_netapp = {
         name = "snet-sap-netapp"
@@ -33,7 +35,36 @@ vnets = {
 }
 
 network_security_group_definition = {
-  empty_nsg = {}
+  sap_app_nsg = {
+    nsg = [
+      {
+        name                       = "Allow-SAP-App-From-VNet"
+        priority                   = "100"
+        direction                  = "Inbound"
+        access                     = "Allow"
+        protocol                   = "Tcp"
+        source_port_range          = "*"
+        destination_port_ranges    = ["3200-3299", "3300-3399", "3600-3699"]
+        source_address_prefix      = "VirtualNetwork"
+        destination_address_prefix = "10.30.0.0/24"
+      }
+    ]
+  }
+  sap_db_nsg = {
+    nsg = [
+      {
+        name                       = "Allow-HANA-SQL-From-App-Tier"
+        priority                   = "100"
+        direction                  = "Inbound"
+        access                     = "Allow"
+        protocol                   = "Tcp"
+        source_port_range          = "*"
+        destination_port_ranges    = ["30013-30017", "30041-30044"]
+        source_address_prefix      = "10.30.0.0/24"
+        destination_address_prefix = "10.30.1.0/24"
+      }
+    ]
+  }
 }
 
 vnet_peerings_v1 = {

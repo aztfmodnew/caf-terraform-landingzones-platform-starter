@@ -29,3 +29,32 @@ ai_services = {
     }
   }
 }
+
+cognitive_account_project = {
+  ai_demo_project = {
+    name                  = "ai-demo-project"
+    display_name          = "AI Demo Foundry Project"
+    description           = "Default AI Foundry project for the AI Landing Zone blueprint"
+    cognitive_account_key = "ai_demo_account"
+    region                = "region1"
+    identity = {
+      type = "SystemAssigned"
+    }
+  }
+}
+
+cognitive_deployment = {
+  gpt_4o_mini = {
+    name                  = "gpt-4o-mini"
+    cognitive_account_key = "ai_demo_account"
+    model = {
+      format  = "OpenAI"
+      name    = "gpt-4o-mini"
+      version = "2024-07-18"
+    }
+    sku = {
+      name     = "GlobalStandard"
+      capacity = 10
+    }
+  }
+}

@@ -9,11 +9,11 @@ This directory provides ready-to-use scaffolding and a complete end-to-end refer
 | [`level3/example-app-lz/`](./level3/example-app-lz/) | `level3` | Minimal Application Landing Zone skeleton (`landingzone.tfvars`) |
 | [`level4/example-workload/`](./level4/example-workload/) | `level4` | Minimal Workload skeleton (`landingzone.tfvars` + Resource Group) |
 | [`level3/lz-webapp/`](./level3/lz-webapp/) | `level3` | **Reference Blueprint (Web App)**: Spoke VNet (`snet-app` + `snet-pe`), Hub peering, and User Assigned Managed Identity |
-| [`level4/webapp-demo/`](./level4/webapp-demo/) | `level4` | **Reference Blueprint (Web App)**: Private Linux Web App (VNet Integration + Private Endpoint) + RBAC Key Vault + Storage Account |
+| [`level4/webapp-demo/`](./level4/webapp-demo/) | `level4` | **Reference Blueprint (Web App)**: Private Linux Web App (VNet Integration + PE + Application Insights) + RBAC Key Vault + Storage + `role_mapping` |
 | [`level3/lz-ai/`](./level3/lz-ai/) | `level3` | **Reference Blueprint (AI Landing Zone)**: Spoke VNet (`snet-ai-apps` + `snet-pe`), Hub peering, and AI User Assigned Managed Identity |
-| [`level4/ai-demo/`](./level4/ai-demo/) | `level4` | **Reference Blueprint (AI Landing Zone)**: Azure OpenAI / AI Services (`cognitive_services_account`) + RBAC Key Vault + Storage + Private Endpoints |
-| [`level3/lz-sap/`](./level3/lz-sap/) | `level3` | **Reference Blueprint (SAP on Azure)**: Multi-tier SAP Spoke VNet (`snet-sap-app`, `snet-sap-db`, `snet-sap-netapp` with ANF delegation) + Hub peering |
-| [`level4/sap-demo/`](./level4/sap-demo/) | `level4` | **Reference Blueprint (SAP on Azure)**: Azure NetApp Files (`netapp_accounts`) + Recovery Services Vault (`recovery_vaults`) |
+| [`level4/ai-demo/`](./level4/ai-demo/) | `level4` | **Reference Blueprint (AI Landing Zone)**: AI Services + Foundry Project + `gpt-4o-mini` Deployment + AI Search (RAG) + Key Vault + Storage + PEs + `role_mapping` |
+| [`level3/lz-sap/`](./level3/lz-sap/) | `level3` | **Reference Blueprint (SAP on Azure)**: Multi-tier SAP Spoke VNet (`snet-sap-app` + NSG, `snet-sap-db` + NSG, `snet-sap-netapp` ANF delegation) + Hub peering |
+| [`level4/sap-demo/`](./level4/sap-demo/) | `level4` | **Reference Blueprint (SAP on Azure)**: Azure NetApp Files (`netapp_accounts`) + Recovery Services Vault (`SAPHanaDatabase` Full/Log policy) + Proximity Placement Group |
 
 ## Monorepo vs. Multirepo
 
