@@ -1,10 +1,11 @@
 linux_web_apps = {
   webapp_demo = {
-    resource_group_key = "webapp_demo"
-    name               = "webapp-demo"
-    service_plan_key   = "webapp_demo_asp"
-    https_only         = true
-    enabled            = true
+    resource_group_key      = "webapp_demo"
+    name                    = "webapp-demo"
+    service_plan_key        = "webapp_demo_asp"
+    application_insight_key = "webapp_demo_ai"
+    https_only              = true
+    enabled                 = true
 
     identity = {
       type                  = "UserAssigned"
