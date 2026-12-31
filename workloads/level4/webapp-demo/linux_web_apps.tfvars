@@ -41,5 +41,13 @@ linux_web_apps = {
         }
       }
     }
+
+    diagnostic_profiles = {
+      central_logs_region1 = {
+        definition_key   = "azurerm_linux_web_app"
+        destination_type = "log_analytics"
+        destination_key  = "central_logs"
+      }
+    }
   }
 }

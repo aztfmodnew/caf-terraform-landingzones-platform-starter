@@ -39,5 +39,13 @@ recovery_vaults = {
         }
       }
     }
+
+    diagnostic_profiles = {
+      central_logs_region1 = {
+        definition_key   = "recovery_vault"
+        destination_type = "log_analytics"
+        destination_key  = "central_logs"
+      }
+    }
   }
 }
