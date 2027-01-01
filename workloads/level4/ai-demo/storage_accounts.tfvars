@@ -6,6 +6,7 @@ storage_accounts = {
     account_tier             = "Standard"
     account_replication_type = "LRS"
     min_tls_version          = "TLS1_2"
+    public_network_access    = "Disabled"
 
     network = {
       default_action = "Deny"

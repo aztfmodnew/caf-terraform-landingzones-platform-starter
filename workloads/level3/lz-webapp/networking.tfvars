@@ -6,8 +6,9 @@ vnets = {
     resource_group_key = "lz_webapp_net"
     region             = "region1"
     vnet = {
-      name          = "spoke-webapp"
-      address_space = ["10.10.0.0/24"]
+      name                           = "spoke-webapp"
+      address_space                  = ["10.10.0.0/24"]
+      private_endpoint_vnet_policies = "Basic"
     }
     specialsubnets = {}
     subnets = {
