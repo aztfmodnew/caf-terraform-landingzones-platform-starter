@@ -9,7 +9,8 @@ This repository ships with OIDC-first reusable workflows aligned with [`aztfmodn
 | [`validate.yml`](./validate.yml) | Push / PR | Runs `pre-commit` (`terraform_fmt`, YAML/EOF checks) and offline CAF `.tfvars` schema validation against `caf_solution`/`caf_launchpad` variables |
 | [`rover.yaml`](./rover.yaml) | `workflow_call` | Reusable OIDC Docker Rover executor supporting `level0`–`level4`, GitHub Environments, and hosted or `self-hosted` runners |
 | [`generate-configuration-files.yaml`](./generate-configuration-files.yaml) | `workflow_call` | Runs CAF Ansible inside Rover to render `platform/configuration/` from `platform/definition/ignite.yaml` |
-| [`workload-deploy.yaml`](./workload-deploy.yaml) | `workflow_dispatch` | Deploys a `level3` Application Landing Zone or `level4` Workload in **Monorepo** or **Multirepo** mode |
+| [`scaffold-workload.yaml`](./scaffold-workload.yaml) | `workflow_dispatch` | 1-click workload scaffolder: generates & validates `level3`/`level4` `.tfvars` from any of the 5 reference blueprints (`hub_vnet` or `vwan`) and opens a PR (no Azure secrets or Rover required) |
+| [`workload-deploy.yaml`](./workload-deploy.yaml) | `workflow_dispatch` | Deploys a `level3` Application Landing Zone or `level4` Workload via Rover + OIDC in **Monorepo** or **Multirepo** mode |
 
 ## Required OIDC secrets & variables
 
