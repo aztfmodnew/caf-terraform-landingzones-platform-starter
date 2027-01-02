@@ -1,0 +1,217 @@
+#
+# Copyright (c) Microsoft Corporation
+# Licensed under the MIT License.
+#
+# 1-Click Workload Scaffolder (Level 3 + Level 4)
+# Generates and validates ready-to-deploy CAF .tfvars from reference blueprints
+# without needing Azure credentials or Rover Docker, then opens a Pull Request.
+#
+# Works identically in:
+#   - Monorepo mode (output_dir = workloads inside platform repo)
+#   - Multirepo mode (dedicated workload repository)
+#
+# Mirrors: caf-terraform-landingzones/templates/pipelines/.github/workflows/scaffold-workload.yaml
+#
+
+name: "Scaffold Workload (Level 3 / Level 4)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      workload_type:
+        description: "Reference workload blueprint"
+        required: true
+        default: "webapp_private"
+        type: choice
+        options:
+          - webapp_private
+          - ai_landing_zone
+          - sap_landing_zone
+          - aks_landing_zone
+          - data_landing_zone
+      workload_name:
+        description: "Short lowercase slug for the workload (e.g. payments, crm, sap-erp)"
+        required: true
+        type: string
+      connectivity_mode:
+        description: "Level 2 connectivity topology"
+        required: true
+        default: "hub_vnet"
+        type: choice
+        options:
+          - hub_vnet
+          - vwan
+      cidr_prefix:
+        description: "Optional two-octet IPv4 prefix (e.g. 10.60); leave empty for blueprint default"
+        required: false
+        default: ""
+        type: string
+      region:
+        description: "Logical CAF region key (default: region1)"
+        required: false
+        default: "region1"
+        type: string
+      connectivity_lz_key:
+        description: "Optional Level 2 connectivity landing zone key override"
+        required: false
+        default: ""
+        type: string
+      connectivity_tfstate:
+        description: "Optional Level 2 connectivity tfstate filename override"
+        required: false
+        default: ""
+        type: string
+      virtual_hub_key:
+        description: "Virtual Hub key when connectivity_mode=vwan (default: prod)"
+        required: false
+        default: "prod"
+        type: string
+      output_dir:
+        description: "Target workloads root directory inside this repository"
+        required: false
+        default: "workloads"
+        type: string
+      open_pr:
+        description: "Open a Pull Request automatically after pushing the generated branch"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  scaffold:
+    name: Scaffold & validate workload .tfvars
+    runs-on: ubuntu-latest
+    env:
+      WORKLOAD_TYPE: ${{ inputs.workload_type }}
+      WORKLOAD_NAME: ${{ inputs.workload_name }}
+      CONNECTIVITY_MODE: ${{ inputs.connectivity_mode }}
+      CIDR_PREFIX: ${{ inputs.cidr_prefix }}
+      REGION: ${{ inputs.region }}
+      CONNECTIVITY_LZ_KEY: ${{ inputs.connectivity_lz_key }}
+      CONNECTIVITY_TFSTATE: ${{ inputs.connectivity_tfstate }}
+      VIRTUAL_HUB_KEY: ${{ inputs.virtual_hub_key }}
+      OUTPUT_DIR: ${{ inputs.output_dir }}
+      OPEN_PR: ${{ inputs.open_pr }}
+      CAF_LANDINGZONES_REPO: ${{ vars.CAF_LANDINGZONES_REPO || 'https://github.com/aztfmodnew/caf-terraform-landingzones.git' }}
+      CAF_LANDINGZONES_REF: ${{ vars.CAF_LANDINGZONES_REF || 'main' }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate workflow inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "${WORKLOAD_NAME}" =~ ^[a-z][a-z0-9-]{1,20}$ ]]; then
+            echo "::error::Invalid workload_name '${WORKLOAD_NAME}'. Must match ^[a-z][a-z0-9-]{1,20}$."
+            exit 1
+          fi
+          if [[ "${OUTPUT_DIR}" == /* ]] || [[ "${OUTPUT_DIR}" == *".."* ]] || [[ -z "${OUTPUT_DIR}" ]]; then
+            echo "::error::Invalid output_dir '${OUTPUT_DIR}'. Must be a relative path without '..'."
+            exit 1
+          fi
+
+      - name: Checkout CAF landingzones blueprints & validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/caf-landingzones
+          git clone --depth 1 --branch "${CAF_LANDINGZONES_REF}" \
+            "${CAF_LANDINGZONES_REPO}" /tmp/caf-landingzones
+
+      - name: Generate and validate level3 & level4 .tfvars
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(
+            --landingzones-root /tmp/caf-landingzones
+            --workload-type "${WORKLOAD_TYPE}"
+            --workload-name "${WORKLOAD_NAME}"
+            --output-dir "${OUTPUT_DIR}"
+            --region "${REGION}"
+            --connectivity-mode "${CONNECTIVITY_MODE}"
+            --virtual-hub-key "${VIRTUAL_HUB_KEY}"
+            --validate
+          )
+          if [[ -n "${CIDR_PREFIX}" ]]; then
+            args+=(--cidr-prefix "${CIDR_PREFIX}")
+          fi
+          if [[ -n "${CONNECTIVITY_LZ_KEY}" ]]; then
+            args+=(--connectivity-lz-key "${CONNECTIVITY_LZ_KEY}")
+          fi
+          if [[ -n "${CONNECTIVITY_TFSTATE}" ]]; then
+            args+=(--connectivity-tfstate "${CONNECTIVITY_TFSTATE}")
+          fi
+          python3 /tmp/caf-landingzones/scripts/scaffold_workload.py "${args[@]}"
+
+      - name: Commit branch and open Pull Request
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH="feat/workload-${WORKLOAD_NAME}"
+          UNDER_NAME="${WORKLOAD_NAME//-/_}"
+          L3_PATH="${OUTPUT_DIR}/level3/lz-${WORKLOAD_NAME}"
+          L4_PATH="${OUTPUT_DIR}/level4/${WORKLOAD_NAME}"
+
+          if [[ -z "$(git status --porcelain -- "${L3_PATH}" "${L4_PATH}")" ]]; then
+            echo "No changes detected under ${L3_PATH} or ${L4_PATH}; nothing to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "${BRANCH}"
+          git add -- "${L3_PATH}" "${L4_PATH}"
+          git commit -m "feat(workload): scaffold ${WORKLOAD_NAME} (${WORKLOAD_TYPE}, ${CONNECTIVITY_MODE})"
+          git push --force-with-lease -u origin "${BRANCH}"
+
+          if [[ "${OPEN_PR}" != "true" ]]; then
+            echo "Branch '${BRANCH}' pushed (open_pr=false)."
+            exit 0
+          fi
+
+          EXISTING_PR="$(gh pr list --head "${BRANCH}" --state open --json url --jq '.[0].url // empty')"
+          if [[ -n "${EXISTING_PR}" ]]; then
+            echo "Updated existing Pull Request: ${EXISTING_PR}"
+            exit 0
+          fi
+
+          PR_BODY="$(cat <<EOF
+          ## Scaffolded Workload: \`${WORKLOAD_NAME}\`
+
+          - **Blueprint**: \`${WORKLOAD_TYPE}\`
+          - **Connectivity mode**: \`${CONNECTIVITY_MODE}\`
+          - **Region**: \`${REGION}\`
+          - **Generated folders**:
+            - Level 3: \`${L3_PATH}\`
+            - Level 4: \`${L4_PATH}\`
+          - **Offline schema validation**: Passed (\`validate_tfvars.py\`)
+
+          ### Next steps (Deploy with Rover via \`workload-deploy.yaml\`)
+          After reviewing and merging this PR, run **Actions → Deploy Landing Zone / Workload (Level 3 / Level 4)**:
+          1. **Level 3** (\`plan\` then \`apply\`):
+             - \`level\`: \`level3\`
+             - \`configuration_path\`: \`${L3_PATH}\`
+             - \`tfstate\`: \`lz_${UNDER_NAME}_level3.tfstate\`
+          2. **Level 4** (\`plan\` then \`apply\`):
+             - \`level\`: \`level4\`
+             - \`configuration_path\`: \`${L4_PATH}\`
+             - \`tfstate\`: \`${UNDER_NAME}_workload.tfstate\`
+          EOF
+          )"
+
+          if ! gh pr create \
+            --base "${GITHUB_REF_NAME}" \
+            --head "${BRANCH}" \
+            --title "feat(workload): scaffold ${WORKLOAD_NAME} (${WORKLOAD_TYPE})" \
+            --body "${PR_BODY}"; then
+            echo "::warning::Branch '${BRANCH}' was pushed, but creating a PR failed. Enable 'Allow GitHub Actions to create and approve pull requests' in Settings -> Actions -> General, or open the PR manually."
+          fi
