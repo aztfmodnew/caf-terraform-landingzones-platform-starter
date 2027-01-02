@@ -110,13 +110,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ ! "${WORKLOAD_NAME}" =~ ^[a-z][a-z0-9-]{1,20}$ ]]; then
-            echo "::error::Invalid workload_name '${WORKLOAD_NAME}'. Must match ^[a-z][a-z0-9-]{1,20}$."
+          if [[ ! "${WORKLOAD_NAME}" =~ ^[a-z][a-z0-9-]{0,19}[a-z0-9]$ ]]; then
+            echo "::error::Invalid workload_name '${WORKLOAD_NAME}'. Must match ^[a-z][a-z0-9-]{0,19}[a-z0-9]$ (lowercase, 2-21 chars, no trailing hyphen)."
             exit 1
           fi
           if [[ "${OUTPUT_DIR}" == /* ]] || [[ "${OUTPUT_DIR}" == *".."* ]] || [[ -z "${OUTPUT_DIR}" ]]; then
             echo "::error::Invalid output_dir '${OUTPUT_DIR}'. Must be a relative path without '..'."
             exit 1
+          fi
+
+      - name: Prepare target branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH="feat/workload-${WORKLOAD_NAME}"
+          if git show-ref --verify --quiet "refs/remotes/origin/${BRANCH}"; then
+            echo "Checking out existing remote branch '${BRANCH}' to preserve prior commits."
+            git checkout -B "${BRANCH}" "origin/${BRANCH}"
+          else
+            git checkout -b "${BRANCH}"
           fi
 
       - name: Checkout CAF landingzones blueprints & validator
@@ -168,10 +180,9 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "${BRANCH}"
           git add -- "${L3_PATH}" "${L4_PATH}"
           git commit -m "feat(workload): scaffold ${WORKLOAD_NAME} (${WORKLOAD_TYPE}, ${CONNECTIVITY_MODE})"
-          git push --force-with-lease -u origin "${BRANCH}"
+          git push -u origin "${BRANCH}"
 
           if [[ "${OPEN_PR}" != "true" ]]; then
             echo "Branch '${BRANCH}' pushed (open_pr=false)."
