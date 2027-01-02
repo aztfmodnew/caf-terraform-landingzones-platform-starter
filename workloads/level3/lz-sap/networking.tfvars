@@ -3,8 +3,9 @@ vnets = {
     resource_group_key = "lz_sap_net"
     region             = "region1"
     vnet = {
-      name          = "spoke-sap"
-      address_space = ["10.30.0.0/22"]
+      name                           = "spoke-sap"
+      address_space                  = ["10.30.0.0/22"]
+      private_endpoint_vnet_policies = "Basic"
     }
     specialsubnets = {}
     subnets = {

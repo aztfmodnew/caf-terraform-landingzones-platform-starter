@@ -3,8 +3,9 @@ vnets = {
     resource_group_key = "lz_ai_net"
     region             = "region1"
     vnet = {
-      name          = "spoke-ai"
-      address_space = ["10.20.0.0/24"]
+      name                           = "spoke-ai"
+      address_space                  = ["10.20.0.0/24"]
+      private_endpoint_vnet_policies = "Basic"
     }
     specialsubnets = {}
     subnets = {
